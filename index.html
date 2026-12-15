@@ -1,0 +1,1011 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HYBRO WEEK</title>
+<meta name="claude:search" content="HYBRO WEEK es un coach de distribución para atletas híbridos. Indicas qué deportes practicas, cuántas sesiones haces de cada uno y en qué quieres mejorar, y te reparte la semana en técnica, fuerza específica, trabajo funcional, descanso activo y descanso total, explicando el porqué con evidencia. Fondo carbón, texto blanco en mayúsculas condensadas y acentos dorados, pensado para móvil. Parecido a un planificador semanal de entrenamiento.">
+<meta name="description" content="Dinos qué deportes haces y te decimos cómo repartirlos en la semana para mejorar más.">
+<meta name="theme-color" content="#141414">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* ===== 1. COLORES Y BASE (identidad @marcmorex, igual que HYBRO QUIZ) =====
+   Mismas variables que el quiz: cuando juntemos las apps, este bloque se comparte. */
+:root{
+  color-scheme:dark;
+  --bg:#141414; --card:#1f1f1f; --ink:#FFFFFF; --soft:#b5b5b5; --gold:#FFD60A; --line:#2e2e2e;
+}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+main{max-width:520px;margin:0 auto;padding:24px 18px 48px;min-height:100svh;display:flex;flex-direction:column}
+h1,h2,h3,.tag,button,.day-name,.kind,.sport-name,#count{font-family:Anton,"Bebas Neue",Impact,sans-serif;font-weight:400;text-transform:uppercase;letter-spacing:.01em}
+h1,h2{line-height:1.05;margin:0;text-shadow:0 2px 6px rgba(20,20,20,.5)}
+h1{font-size:clamp(44px,12vw,60px);margin:6px 0 4px}
+h2{font-size:clamp(28px,8vw,38px);margin-bottom:8px}
+h3{font-size:20px;line-height:1.15;margin:0 0 10px}
+.gold{color:var(--gold)}
+p{margin:0 0 12px}
+.soft{color:var(--soft)}
+.hint{font-size:14px;color:var(--soft);margin:0 0 16px}
+.hidden{display:none!important}
+
+/* ===== 2. BOTONES (iguales que el quiz) ===== */
+button{cursor:pointer;border:0;border-radius:12px;min-height:56px;padding:14px 18px;width:100%;text-align:left;font-size:20px;line-height:1.15}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+button:disabled{opacity:.35;cursor:not-allowed}
+.main-btn{background:var(--gold);color:#141414;text-align:center;font-size:24px;transition:transform .12s,filter .15s}
+.main-btn:hover{filter:brightness(1.05)}
+.ghost{background:transparent;color:var(--ink);text-align:center;border:2px solid var(--line)}
+.option{font:600 16px/1.4 Inter,system-ui,sans-serif;text-transform:none;letter-spacing:0;background:var(--card);color:var(--ink);border:2px solid transparent;margin-bottom:10px;transition:border-color .12s,transform .12s}
+.option b{display:block;font-family:Anton,Impact,sans-serif;font-weight:400;text-transform:uppercase;font-size:19px;letter-spacing:.01em}
+.option span{color:var(--soft);font-weight:400;font-size:14px}
+.option:hover{border-color:var(--gold)}
+.option:active{transform:scale(.97)}
+.option[aria-pressed="true"],.chip[aria-pressed="true"]{border-color:var(--gold);background:#2a2610}
+
+/* ===== 3. PORTADA ===== */
+#intro{flex:1;display:flex;flex-direction:column;justify-content:center;gap:18px}
+.tag{color:var(--gold);font-size:20px}
+
+/* ===== 4. PASOS DEL PERFIL ===== */
+.qtop{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:44px}
+#count{color:var(--soft);font-size:16px;margin:0;order:2}
+.back{width:auto;min-height:44px;padding:8px 0;background:none;color:var(--soft);font-size:16px}
+.bar{height:6px;background:var(--line);border-radius:9px;overflow:hidden;margin:8px 0 24px}
+.bar span{display:block;height:100%;background:var(--gold);transition:width .3s}
+.chips{display:grid;gap:6px;margin-bottom:8px}
+.c7{grid-template-columns:repeat(7,1fr)}
+.c2{grid-template-columns:1fr 1fr}
+.c3{grid-template-columns:repeat(3,1fr)}
+.c4{grid-template-columns:repeat(4,1fr)}
+.chip{min-height:48px;padding:8px 4px;text-align:center;font-size:17px;background:var(--card);color:var(--ink);border:2px solid transparent;transition:border-color .15s,background .15s,transform .12s}
+.c3 .chip{font-size:15px;line-height:1.1}
+/* respuesta al tocar: todo botón se hunde un poco, como uno físico */
+button{-webkit-tap-highlight-color:transparent}
+.chip:active,.main-btn:active,.ghost:active,.stepper button:active{transform:scale(.97)}
+.c7 .chip{font-size:16px}
+.sport{background:var(--card);border-radius:14px;padding:14px;margin-bottom:12px}
+.sport-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:0 0 10px}
+.sport-head .sport-name{margin:0}
+/* la X: zona táctil de 44px, pero el dibujo queda pegado al mismo margen que el nombre */
+.sport-x{flex:none;display:grid;place-items:center;width:44px;min-height:44px;height:44px;margin:-13px -13px -13px 0;padding:0;background:transparent;color:var(--soft);border-radius:10px;transition:color .15s,background .15s}
+.sport-x svg{width:18px;height:18px}
+.sport-x:hover,.sport-x:active{color:var(--gold);background:rgba(255,255,255,.05)}
+.sport-name{font-size:22px;line-height:1.15;color:var(--gold);margin:0 0 10px}
+.label{font-size:13px;color:var(--soft);margin:8px 0 4px}
+.stepper{display:flex;align-items:center;gap:12px}
+.stepper button{width:48px;min-height:44px;padding:0;text-align:center;background:var(--bg);color:var(--ink);border:2px solid var(--line);font:500 24px/1 Inter,system-ui,sans-serif;transition:transform .12s}
+.stepper output{font-family:Anton,Impact,sans-serif;font-size:24px;min-width:2ch;text-align:center}
+.sport .chip,.day .chip{background:var(--bg)}   /* dentro de una tarjeta, los botones en carbón oscuro para que se vean */
+.sport .chip[aria-pressed="true"],.day .chip[aria-pressed="true"]{background:#2a2610}   /* y el elegido, con el mismo tono dorado que fuera */
+.other{display:grid;gap:8px;background:var(--card);border-radius:14px;padding:14px;margin:4px 0 12px}
+input,select{font:16px Inter,system-ui,sans-serif;background:var(--bg);color:var(--ink);border:2px solid var(--line);border-radius:10px;min-height:46px;padding:8px 12px;width:100%}
+.next{margin-top:14px}
+.err{color:var(--gold);font-size:14px;min-height:1.2em;margin:8px 0 0}
+
+/* ===== 5. RESULTADO ===== */
+.summary{font-size:14px;color:var(--soft);margin:0 0 6px}
+.health{border-left:4px solid var(--gold);background:var(--card);border-radius:0 12px 12px 0;padding:12px 14px;font-size:14px;color:var(--soft);margin:16px 0 20px}
+.health b{color:var(--ink)}
+.warn{background:#2a2610;border:2px solid var(--gold);border-radius:12px;padding:12px 14px;font-size:14px;margin-bottom:10px}
+.day{background:var(--card);border-radius:14px;padding:14px 16px;margin-bottom:10px}
+.day.rest{background:transparent;border:2px solid var(--line)}
+.day-top{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.day-name{font-size:16px;color:var(--soft)}
+.level{font:800 11px/1 Inter,sans-serif;text-transform:uppercase;letter-spacing:.06em;border-radius:6px;padding:5px 7px;border:1px solid var(--line);color:var(--soft)}
+.level.hard{background:var(--gold);color:#141414;border-color:var(--gold)}
+.block{margin-top:8px}
+.kind{font-size:22px;line-height:1.1;margin:0}
+.kind small{font-size:15px;color:var(--soft)}
+.badge{display:inline-block;font:800 11px/1 Inter,sans-serif;text-transform:uppercase;letter-spacing:.06em;color:#141414;background:var(--gold);border-radius:6px;padding:4px 6px;margin-left:6px;vertical-align:middle}
+.detail{font-size:14px;color:var(--soft);margin:2px 0 0}
+.why{margin-top:24px}
+.why li{margin-bottom:12px;font-size:15px}
+.why li b{color:var(--gold);font-weight:600}
+.why .src{display:block;font-size:13px;color:var(--soft)}
+.actions{display:grid;gap:8px;margin-top:18px}
+.story{margin-top:26px;text-align:center}
+.story img{width:min(100%,280px);aspect-ratio:9/16;border-radius:14px;border:1px solid var(--line);display:block;margin:0 auto 12px;background:var(--card)}
+/* ===== 6. APP: pestañas, semáforo y progreso ===== */
+main.has-nav{padding-bottom:96px}
+#nav{position:fixed;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:8px max(12px,calc(50% - 250px)) calc(8px + env(safe-area-inset-bottom));background:#1a1a1a;border-top:1px solid var(--line);z-index:5}
+#nav button{min-height:52px;text-align:center;font-size:18px;background:transparent;color:var(--soft)}
+#nav button[aria-current="page"]{color:var(--gold);background:var(--card)}
+.c5{grid-template-columns:repeat(5,1fr)}
+#lr.c5{grid-template-columns:repeat(5,1fr)}
+.scale{display:flex;justify-content:space-between;font-size:12px;color:var(--soft)}
+.dot{display:inline-block;width:12px;height:12px;border-radius:50%;vertical-align:middle;margin-left:4px}
+.dot.big{width:44px;height:44px;margin:0;flex:none}
+.light{display:flex;gap:16px;align-items:center;background:var(--card);border-radius:14px;padding:16px;margin-top:10px}
+.light .kind{font-size:30px}
+.day.today{border:2px solid var(--gold)}
+.small{min-height:44px;font-size:17px;padding:8px 12px;margin-top:10px}
+.done{font-size:14px;margin:10px 0 0;color:var(--soft)}
+.done b{color:var(--gold)}
+.link{width:auto;min-height:36px;padding:4px 6px;background:none;color:var(--gold);font-size:15px;text-decoration:underline}
+.tipbox,.goodbox{background:var(--card);border-radius:12px;padding:12px 14px;font-size:14px;margin-bottom:10px;border:2px solid var(--line)}
+.goodbox{border-color:#34C759}
+.lights{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}
+.lights small{display:block;color:var(--soft);font-family:Anton,Impact,sans-serif;margin-top:4px}
+.lights .dot.big{width:36px;height:36px}
+.big-num{font-family:Anton,Impact,sans-serif;font-size:40px;line-height:1;text-transform:uppercase}
+.big-num small{font-size:16px;color:var(--soft)}
+.barrow{display:grid;grid-template-columns:4.5em minmax(0,1fr) 3.5em;gap:10px;align-items:center;margin:6px 0}
+.barrow small{color:var(--soft);font-size:13px}
+.barrow b{text-align:right;font-family:Anton,Impact,sans-serif;font-weight:400}
+.track{height:12px;background:var(--line);border-radius:9px;overflow:hidden}
+.track span{display:block;height:100%;background:var(--ink);border-radius:9px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<main>
+
+  <!-- PANTALLA 1: portada -->
+  <div id="intro">
+    <p class="tag">HYBRO WEEK</p>
+    <h1>Reparte tu <span class="gold">semana</span></h1>
+    <p class="soft">Dinos qué deportes haces y en qué quieres mejorar. No te cambiamos las rutinas: te decimos cómo repartirlas para progresar más, y por qué.</p>
+    <p class="hint">Es una guía general, no un plan médico ni personalizado.</p>
+    <div class="actions" id="introBtns"></div>
+  </div>
+
+  <!-- PANTALLA 2: perfil en 4 pasos (se pinta con JavaScript) -->
+  <div id="steps" class="hidden">
+    <div class="qtop"><button class="back" id="back" aria-label="Paso anterior">← Atrás</button><p id="count"></p></div>
+    <div class="bar"><span id="progress"></span></div>
+    <div id="stepBody"></div>
+    <p class="err" id="err" role="alert"></p>
+    <button class="main-btn next" id="next">Siguiente</button>
+  </div>
+
+  <!-- PANTALLA 3: la app (Hoy, Semana, Progreso) -->
+  <div id="app" class="hidden"></div>
+
+</main>
+<nav id="nav" class="hidden" aria-label="Secciones">
+  <button data-t="hoy">Hoy</button><button data-t="semana">Semana</button><button data-t="progreso">Progreso</button>
+</nav>
+
+<script>
+{
+/* =====================================================
+   A. LOS DATOS
+   Cada deporte lleva 3 etiquetas: tipo, zona que más carga e impacto.
+   Las reglas solo miran las etiquetas, así funcionan con cualquier deporte.
+   ===================================================== */
+const DAYS = ['Lunes','Martes','Miércoles','Jueves','Viernes','Sábado','Domingo'];
+const SHORT = ['L','M','X','J','V','S','D'];
+
+const TYPES = {end:'Resistencia', str:'Fuerza', skill:'Habilidad (intermitente)'};
+const ZONES = {legs:'Piernas', upper:'Tren superior', full:'Cuerpo completo'};
+const EXP = {new:'Menos de 1 año', mid:'De 1 a 3 años', pro:'Más de 3 años'};
+const HURT = {none:'No', legs:'Piernas', upper:'Tren superior', back:'Espalda / core'};
+
+const SPORTS = {
+  boxeo:        {name:'Boxeo',           type:'skill', zone:'full',  impact:'mid'},
+  calistenia:   {name:'Calistenia',      type:'str',   zone:'upper', impact:'low'},
+  streetlifting:{name:'Streetlifting',   type:'str',   zone:'full',  impact:'low'},
+  gimnasio:     {name:'Gimnasio',        type:'str',   zone:'full',  impact:'low'},
+  running:      {name:'Running',         type:'end',   zone:'legs',  impact:'high'},
+  futbol:       {name:'Fútbol',          type:'skill', zone:'legs',  impact:'high'},
+  bici:         {name:'Bici',            type:'end',   zone:'legs',  impact:'low'},
+  natacion:     {name:'Natación',        type:'end',   zone:'upper', impact:'low'},
+  tenis:        {name:'Tenis',           type:'skill', zone:'full',  impact:'mid'},
+  artes:        {name:'Artes marciales', type:'skill', zone:'full',  impact:'mid'},
+  escalada:     {name:'Escalada',        type:'str',   zone:'upper', impact:'low'},
+  hyrox:        {name:'HYROX / CrossFit',type:'end',   zone:'full',  impact:'high'},
+};
+
+// "Otros deportes": la lista que se despliega. Mismas 3 etiquetas, así las reglas funcionan igual.
+const MORE = {
+  padel:        {name:'Pádel',           type:'skill', zone:'full',  impact:'mid'},
+  baloncesto:   {name:'Baloncesto',      type:'skill', zone:'legs',  impact:'high'},
+  voleibol:     {name:'Voleibol',        type:'skill', zone:'full',  impact:'high'},
+  balonmano:    {name:'Balonmano',       type:'skill', zone:'full',  impact:'high'},
+  rugby:        {name:'Rugby',           type:'skill', zone:'full',  impact:'high'},
+  muaythai:     {name:'Muay thai / Kick',type:'skill', zone:'full',  impact:'mid'},
+  bjj:          {name:'BJJ / Judo',      type:'skill', zone:'full',  impact:'mid'},
+  trail:        {name:'Trail running',   type:'end',   zone:'legs',  impact:'high'},
+  remo:         {name:'Remo',            type:'end',   zone:'full',  impact:'low'},
+  spinning:     {name:'Spinning',        type:'end',   zone:'legs',  impact:'low'},
+  senderismo:   {name:'Senderismo',      type:'end',   zone:'legs',  impact:'low'},
+  patinaje:     {name:'Patinaje',        type:'end',   zone:'legs',  impact:'low'},
+  halterofilia: {name:'Halterofilia',    type:'str',   zone:'full',  impact:'low'},
+  powerlifting: {name:'Powerlifting',    type:'str',   zone:'full',  impact:'low'},
+  pilates:      {name:'Pilates',         type:'str',   zone:'full',  impact:'low'},
+  yoga:         {name:'Yoga',            type:'skill', zone:'full',  impact:'low'},
+  surf:         {name:'Surf',            type:'skill', zone:'upper', impact:'low'},
+  esqui:        {name:'Esquí / Snow',    type:'skill', zone:'legs',  impact:'mid'},
+  danza:        {name:'Danza',           type:'skill', zone:'full',  impact:'mid'},
+};
+
+const MINUTES = [30, 45, 60, 90];
+const LEVELS = {0:'Suave', 1:'Media', 2:'Dura'};
+
+const GOALS = {
+  sport:{name:'Rendir más en mi deporte', desc:'Todo gira alrededor de tu deporte prioritario.'},
+  str:  {name:'Ganar fuerza',             desc:'Protegemos tus días de fuerza.'},
+  end:  {name:'Ganar resistencia',        desc:'Protegemos tus días de cardio.'},
+  bal:  {name:'Equilibrio general',       desc:'Que todo sume sin que nada se pise.'},
+};
+
+
+/* =====================================================
+   B. EL ESTADO (el perfil). Se guarda en el móvil con localStorage.
+   ===================================================== */
+const KEY = 'hybro-week-profile-v2';
+const empty = () => ({sports:{}, custom:null, priority:null, goal:null, days:[0,1,2,3,4,5], rest:1, exp:null, injury:null});
+let P = empty();
+let step = 0;
+let plan = null;
+let showMore = false;   // ¿está abierta la lista de "Otros deportes"? (no se guarda)
+
+function load(){ try{ const s = JSON.parse(localStorage.getItem(KEY)); if(s && s.sports) return s; }catch(e){} return null; }
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(P)); }catch(e){} }
+
+// Info de un deporte, sea de la lista o el "otro" que escribe la persona
+function info(id){ return id === 'custom' ? P.custom : SPORTS[id] || MORE[id]; }
+const chosen = () => Object.keys(P.sports);
+
+/* =====================================================
+   C. LA LÓGICA
+   ===================================================== */
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+function show(screen){
+  ['intro','steps','app'].forEach(id => $(id).classList.toggle('hidden', id !== screen));
+  $('nav').classList.toggle('hidden', screen !== 'app');
+  document.querySelector('main').classList.toggle('has-nav', screen === 'app');
+  window.scrollTo(0,0);
+}
+
+function chip(label, pressed, onClick, cls='chip'){
+  const b = document.createElement('button');
+  b.type = 'button'; b.className = cls; b.innerHTML = label;
+  b.setAttribute('aria-pressed', pressed); b.onclick = onClick;
+  return b;
+}
+function row(cls){ const d = document.createElement('div'); d.className = 'chips ' + cls; return d; }
+function el(tag, cls, html){ const e = document.createElement(tag); if(cls) e.className = cls; if(html !== undefined) e.innerHTML = html; return e; }
+
+// --- C1. Portada: si ya hay perfil guardado, entras directo ---
+function renderIntro(){
+  const box = $('introBtns'); box.innerHTML = '';
+  const saved = load();
+  if(saved){
+    box.append(chip('Ver mi semana', false, () => { P = saved; if(!P.plan) buildPlan(); else plan = P.plan; openApp('hoy'); }, 'main-btn'));
+    box.append(chip('Editar mi perfil', false, () => { P = saved; step = 0; renderStep(); show('steps'); }, 'ghost'));
+  } else {
+    box.append(chip('Empezar', false, () => { P = empty(); step = 0; renderStep(); show('steps'); }, 'main-btn'));
+  }
+}
+
+// --- C2. Los 4 pasos del perfil ---
+const STEPS = [stepSports, stepRoutine, stepGoal, stepWeek];
+
+function renderStep(){
+  $('count').textContent = `Paso ${step + 1} de ${STEPS.length}`;
+  $('progress').style.width = (step / STEPS.length * 100) + '%';
+  $('err').textContent = '';
+  $('next').textContent = step === STEPS.length - 1 ? 'Repartir mi semana' : 'Siguiente';
+  const body = $('stepBody'); body.innerHTML = '';
+  STEPS[step](body);
+}
+
+function stepSports(body){
+  body.append(el('h2', '', '¿Qué <span class="gold">deportes</span> haces?'), el('p', 'hint', 'Elige todos los que practicas cada semana.'));
+  const r = row('c2');
+  Object.entries(SPORTS).forEach(([id, s]) => r.append(chip(s.name, !!P.sports[id], () => {
+    if(P.sports[id]) delete P.sports[id]; else P.sports[id] = {n:2, min:60, lvl:1, fixed:null};
+    renderStep();
+  })));
+  body.append(r);
+
+  // Botón que despliega la lista de otros deportes (como un acordeón)
+  const nMore = Object.keys(MORE).filter(id => P.sports[id]).length + (P.sports.custom ? 1 : 0);
+  const open = showMore || nMore > 0;
+  const tog = chip(`Otros deportes${nMore ? ' (' + nMore + ')' : ''} ${open ? '▲' : '▼'}`, open, () => { showMore = !open; renderStep(); }, 'ghost');
+  tog.setAttribute('aria-expanded', open);
+  body.append(tog);
+  if(open){
+    const m = row('c2'); m.style.marginTop = '8px';
+    Object.entries(MORE).forEach(([id, s]) => m.append(chip(s.name, !!P.sports[id], () => {
+      if(P.sports[id]) delete P.sports[id]; else P.sports[id] = {n:1, min:60, lvl:1, fixed:null};
+      showMore = true; renderStep();
+    })));
+    m.append(chip('No está en la lista', !!P.sports.custom, () => {
+      if(P.sports.custom){ delete P.sports.custom; P.custom = null; }
+      else { P.sports.custom = {n:1, min:60, lvl:1, fixed:null}; P.custom = {name:'', type:'skill', zone:'full', impact:'mid'}; }
+      showMore = true; renderStep();
+    }));
+    body.append(m);
+  }
+
+  if(P.custom){
+    const o = el('div', 'other');
+    o.innerHTML = `<label class="label" for="cname">Nombre del deporte</label><input id="cname" maxlength="24" placeholder="Por ejemplo, surf">
+      <label class="label" for="ctype">¿De qué tipo es?</label><select id="ctype">${Object.entries(TYPES).map(([k,v]) => `<option value="${k}">${v}</option>`).join('')}</select>
+      <label class="label" for="czone">¿Qué zona carga más?</label><select id="czone">${Object.entries(ZONES).map(([k,v]) => `<option value="${k}">${v}</option>`).join('')}</select>`;
+    body.append(o);
+    $('cname').value = P.custom.name; $('ctype').value = P.custom.type; $('czone').value = P.custom.zone;
+    $('cname').oninput = e => P.custom.name = e.target.value.trim();
+    $('ctype').onchange = e => P.custom.type = e.target.value;
+    $('czone').onchange = e => P.custom.zone = e.target.value;
+  }
+}
+
+function stepRoutine(body){
+  body.append(el('h2', '', 'Tu <span class="gold">rutina</span>'), el('p', 'hint', 'Cuánto haces ahora de cada deporte. Si alguno tiene día fijo (el fútbol con amigos), márcalo.'));
+  chosen().forEach(id => {
+    const s = P.sports[id], card = el('div', 'sport');
+    // Cabecera: nombre a la izquierda y X a la derecha (quita el deporte por si se añadió sin querer)
+    const head = el('div', 'sport-head');
+    head.append(el('p', 'sport-name', esc(info(id).name)));
+    const x = el('button', 'sport-x', '<svg viewBox="0 0 18 18" aria-hidden="true"><path d="M3 3l12 12M15 3L3 15" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>'); x.type = 'button';
+    x.setAttribute('aria-label', 'Quitar ' + info(id).name);
+    x.onclick = () => {
+      delete P.sports[id];
+      if(id === 'custom') P.custom = null;
+      if(P.priority === id) P.priority = null;
+      if(!chosen().length) step = 0;   // si no queda ninguno, vuelve a elegir deportes
+      renderStep();
+    };
+    head.append(x); card.append(head);
+
+    card.append(el('p', 'label', 'Sesiones por semana'));
+    const st = el('div', 'stepper');
+    const out = el('output', '', String(s.n));
+    const minus = chip('−', false, () => { s.n = Math.max(1, s.n - 1); out.textContent = s.n; });
+    const plus = chip('+', false, () => { s.n = Math.min(6, s.n + 1); out.textContent = s.n; });
+    minus.setAttribute('aria-label', 'Una sesión menos'); plus.setAttribute('aria-label', 'Una sesión más');
+    minus.removeAttribute('aria-pressed'); plus.removeAttribute('aria-pressed');
+    st.append(minus, out, plus);
+    card.append(st);
+
+    card.append(el('p', 'label', 'Minutos por sesión'));
+    const m = row('c4'); MINUTES.forEach(v => m.append(chip(v === 90 ? "90'+" : v + "'", s.min === v, () => { s.min = v; renderStep(); }))); card.append(m);
+
+    card.append(el('p', 'label', 'Intensidad habitual'));
+    const l = row('c3'); Object.entries(LEVELS).forEach(([k, v]) => l.append(chip(v, s.lvl === +k, () => { s.lvl = +k; renderStep(); }))); card.append(l);
+
+    card.append(el('p', 'label', 'Día fijo (opcional)'));
+    const f = row('c7'); SHORT.forEach((d, i) => { const b = chip(d, s.fixed === i, () => { s.fixed = s.fixed === i ? null : i; renderStep(); }); b.setAttribute('aria-label', DAYS[i]); f.append(b); }); card.append(f);
+    body.append(card);
+  });
+}
+
+function stepGoal(body){
+  body.append(el('h2', '', '¿En qué quieres <span class="gold">mejorar</span>?'), el('p', 'label', 'Tu deporte prioritario'));
+  const r = row('c2'); chosen().forEach(id => r.append(chip(esc(info(id).name), P.priority === id, () => { P.priority = id; renderStep(); }))); body.append(r);
+  body.append(el('p', 'label', 'Tu meta'));
+  Object.entries(GOALS).forEach(([k, g]) => body.append(chip(`<b>${g.name}</b><span>${g.desc}</span>`, P.goal === k, () => { P.goal = k; renderStep(); }, 'option')));
+}
+
+function stepWeek(body){
+  body.append(el('h2', '', 'Tu <span class="gold">semana</span>'), el('p', 'label', '¿Qué días puedes entrenar?'));
+  const r = row('c7'); SHORT.forEach((d, i) => { const b = chip(d, P.days.includes(i), () => { P.days = P.days.includes(i) ? P.days.filter(x => x !== i) : [...P.days, i].sort(); renderStep(); }); b.setAttribute('aria-label', DAYS[i]); r.append(b); }); body.append(r);
+  body.append(el('p', 'label', 'Días de descanso total que quieres'));
+  const q = row('c2'); [1, 2].forEach(n => q.append(chip(n === 1 ? '1 día' : '2 días', P.rest === n, () => { P.rest = n; renderStep(); }))); body.append(q);
+  body.append(el('p', 'label', '¿Cuánto llevas entrenando?'));
+  const x = row('c3'); Object.entries(EXP).forEach(([k, v]) => x.append(chip(v, P.exp === k, () => { P.exp = k; renderStep(); }))); body.append(x);
+  body.append(el('p', 'label', '¿Tienes alguna lesión o molestia ahora? ¿Dónde?'));
+  const h = row('c2'); Object.entries(HURT).forEach(([k, v]) => h.append(chip(v, (P.injury || 'none') === k && P.injury !== null, () => { P.injury = k; renderStep(); }))); body.append(h);
+  if(P.injury && P.injury !== 'none') body.append(el('p', 'hint', 'Evitaremos cargar esa zona dos días seguidos. Si duele al entrenar, para y consulta a un profesional.'));
+}
+
+// Comprueba que el paso está completo antes de avanzar
+function validate(){
+  if(step === 0){
+    if(!chosen().length) return 'Elige al menos un deporte.';
+    if(P.custom && !P.custom.name) return 'Escribe el nombre de tu otro deporte.';
+  }
+  if(step === 2){
+    if(!P.priority || !P.sports[P.priority]) return 'Elige tu deporte prioritario.';
+    if(!P.goal) return 'Elige tu meta.';
+  }
+  if(step === 3){
+    if(!P.days.length) return 'Elige al menos un día.';
+    if(!P.exp) return 'Dinos cuánto llevas entrenando.';
+    if(!P.injury) return 'Dinos si tienes alguna lesión o molestia.';
+    // Como mucho 2 sesiones por día: si no caben, mejor decirlo que inventar una semana imposible
+    const fixedDays = chosen().map(id => P.sports[id].fixed).filter(d => d !== null);
+    const nDays = new Set([...P.days, ...fixedDays]).size, nPieces = makePieces().length;
+    if(nPieces > nDays * 2) return `Tienes ${nPieces} sesiones y ${nDays} días: caben como mucho ${nDays * 2} (2 por día). Suma días o vuelve atrás y quita sesiones.`;
+  }
+  return '';
+}
+
+$('next').onclick = () => {
+  const e = validate(); if(e){ $('err').textContent = e; return; }
+  if(step < STEPS.length - 1){ step++; renderStep(); window.scrollTo(0,0); return; }
+  buildPlan(); LOG.moves = {}; LOG.chaos = {}; saveLog(); openApp('semana');
+};
+$('back').onclick = () => { if(step === 0){ renderIntro(); show('intro'); } else { step--; renderStep(); } };
+
+/* =====================================================
+   C3. EL REPARTO
+   1) Convertimos el perfil en "piezas" (cada sesión es una pieza).
+   2) Añadimos las piezas que faltan según la evidencia (fuerza específica).
+   3) Probamos muchas colocaciones y nos quedamos con la que rompe menos reglas.
+   ===================================================== */
+function makePieces(){
+  const pieces = [];
+  chosen().forEach(id => {
+    const s = P.sports[id], x = info(id);
+    for(let k = 0; k < s.n; k++) pieces.push({sport:id, name:x.name, type:x.type, zone:x.zone, lvl:s.lvl, min:s.min, fixed: k === 0 ? s.fixed : null, prio: id === P.priority});
+  });
+  // Reglas 1 y 6: al menos 2 días con fuerza (OMS) y fuerza para prevenir lesiones (Lauersen)
+  const strCount = pieces.filter(p => p.type === 'str').length;
+  const others = pieces.filter(p => p.type !== 'str');
+  const zones = new Set(others.map(p => p.zone));
+  const target = zones.has('full') || (zones.has('legs') && zones.has('upper')) ? 'piernas, tren superior y core'
+               : zones.has('legs') ? 'piernas y core' : zones.has('upper') ? 'tren superior y core' : 'cuerpo completo';
+  const forWhom = [...new Set(others.map(p => p.name))].slice(0, 3).join(', ');
+  for(let k = strCount; k < 2; k++){
+    pieces.push({sport:'fe', name:'Fuerza específica', type:'str', zone:'full', lvl:1, min:30, fixed:null, prio:false, added:true,
+      sub: target + (forWhom ? ' (para ' + forWhom + ')' : '')});
+  }
+  return pieces;
+}
+
+// ¿Dos zonas se pisan? "Cuerpo completo" pisa a todas.
+const overlap = (a, b) => a === 'full' || b === 'full' || a === b;
+// Una pieza "carga" el músculo si es fuerza de intensidad media o más
+const loads = p => p.type === 'str' && p.lvl >= 1;
+
+// Dureza de un día: la de su sesión más dura, +1 si junta dos sesiones que no son suaves
+function dayLevel(list){ if(!list.length) return -1; return Math.max(...list.map(p => p.lvl)) + (list.length > 1 && list.every(p => p.lvl >= 1) ? 1 : 0); }
+
+function strGoal(){ return P.goal === 'str' || (P.goal === 'sport' && info(P.priority).type === 'str'); }
+function endGoal(){ return P.goal === 'end' || (P.goal === 'sport' && info(P.priority).type === 'end'); }
+
+// Puntos de castigo de una semana (cuantos menos, mejor)
+function penalty(week){
+  let pts = 0;
+  const sg = strGoal(), eg = endGoal();
+  const lv = week.map(dayLevel);
+  const restDays = week.filter(d => !d.length).length;
+  if(restDays < P.rest) pts += 30 * (P.rest - restDays);                       // regla 9: descanso total
+  for(let d = 0; d < 7; d++){
+    const today = week[d], tomorrow = week[(d + 1) % 7];                       // el domingo enlaza con el lunes
+    if(today.length > 2) pts += 60 * (today.length - 2) ** 2;                  // más de 2 cosas en un día: casi prohibido (y cuantas más, mucho peor)
+    if(new Set(today.map(p => p.sport)).size < today.length) pts += 40;        // el mismo deporte dos veces el mismo día
+    if(today.length === 2){
+      pts += 5;                                                                 // un día doble cansa
+      if(today.every(p => p.lvl === 2)) pts += 12;
+      const mix = today.some(p => p.type === 'str') && today.some(p => p.type === 'end');
+      if(mix) pts += (sg || eg) ? 8 : 3;                                        // regla 3: fuerza y cardio, mejor separados
+    }
+    // regla 2: fuerza sobre la misma zona dos días seguidos
+    today.forEach(a => tomorrow.forEach(b => { if(loads(a) && loads(b) && overlap(a.zone, b.zone)) pts += 10; }));
+    // con lesión o molestia: la zona tocada nunca dos días seguidos con carga
+    const hurt = p => P.injury && P.injury !== 'none' && p.lvl >= 1 && (p.zone === P.injury || (P.injury === 'back' && p.zone === 'full'));
+    if(today.some(hurt) && tomorrow.some(hurt)) pts += 15;
+    // regla 3: cardio exigente justo antes de fuerza si buscas fuerza
+    if(sg && today.some(p => p.type === 'end' && p.lvl >= 1) && tomorrow.some(p => p.type === 'str')) pts += 4;
+    // regla 8: tres días duros seguidos
+    if(lv[d] >= 2 && lv[(d + 1) % 7] >= 2 && lv[(d + 2) % 7] >= 2) pts += 8;
+    // el mismo deporte dos días seguidos: más carga repetida
+    today.forEach(a => tomorrow.forEach(b => { if(a.sport === b.sport) pts += 2; }));
+    // regla 7: lo prioritario, mejor después de un día suave o de descanso, y sin compartir día
+    const yesterday = lv[(d + 6) % 7];
+    today.forEach(a => { if(a.prio && yesterday >= 2) pts += 5; if(a.prio && today.length > 1) pts += 2; });
+  }
+  return pts;
+}
+
+function buildPlan(){
+  const pieces = makePieces();
+  // Días donde se puede entrenar: los elegidos + los días fijos (aunque no estén marcados)
+  const avail = [...new Set([...P.days, ...pieces.filter(p => p.fixed !== null).map(p => p.fixed)])].sort();
+  const free = pieces.map((p, i) => p.fixed === null ? i : -1).filter(i => i >= 0);
+  const toWeek = a => { const w = Array.from({length:7}, () => []); pieces.forEach((p, i) => w[a[i]].push(p)); return w; };
+  const rnd = list => list[Math.floor(Math.random() * list.length)];
+
+  // Búsqueda: empezamos con una colocación al azar y la mejoramos moviendo piezas.
+  // Es como ordenar un armario: mueves una cosa y, si queda mejor (o igual), la dejas ahí.
+  let best = null, bestPts = Infinity;
+  for(let r = 0; r < 60; r++){
+    const a = pieces.map(p => p.fixed !== null ? p.fixed : rnd(avail));
+    let cur = penalty(toWeek(a));
+    for(let it = 0; it < 400 && free.length; it++){
+      const i = rnd(free), old = a[i];
+      a[i] = rnd(avail);
+      const p = penalty(toWeek(a));
+      if(p <= cur) cur = p; else a[i] = old;
+    }
+    if(cur < bestPts){ bestPts = cur; best = [...a]; }
+  }
+  const week = toWeek(best);
+
+  // Regla 4: si fuerza y cardio caen el mismo día, la fuerza primero
+  week.forEach(d => d.sort((x, y) => (x.type === 'str' ? 0 : 1) - (y.type === 'str' ? 0 : 1)));
+
+  // Días vacíos: los que no puedes entrenar y los que siguen a días duros, descanso total; el resto, descanso activo
+  const lv = week.map(dayLevel);
+  const empties = [0,1,2,3,4,5,6].filter(i => !week[i].length);
+  const order = [...empties].sort((x, y) => (avail.includes(x) ? 1 : 0) - (avail.includes(y) ? 1 : 0) || lv[(y + 6) % 7] - lv[(x + 6) % 7]);
+  const total = order.slice(0, Math.max(P.rest, empties.filter(i => !avail.includes(i)).length));
+
+  // Funcional / prevención: 15' en los 2 días con entreno más suaves
+  const soft = [0,1,2,3,4,5,6].filter(i => week[i].length).sort((x, y) => lv[x] - lv[y]).slice(0, 2);
+
+  // Sesión clave: la sesión prioritaria con el día anterior más suave
+  const keyDay = [0,1,2,3,4,5,6].filter(i => week[i].some(p => p.prio)).sort((x, y) => lv[(x + 6) % 7] - lv[(y + 6) % 7])[0];
+
+  plan = {week, lv, total, soft, keyDay, pieces, avail};
+  P.plan = plan; save();          // guardamos el reparto: así no cambia cada vez que abres la app
+}
+
+// Avisos de volumen y consejos ("por qué está así"), en palabras normales
+function advice(){
+  const {week, lv, pieces, avail} = plan, out = [], warns = [];
+  const added = pieces.filter(p => p.added).length;
+  const ends = pieces.filter(p => p.type === 'end');
+  const mixDay = week.some(d => d.length > 1 && d.some(p => p.type === 'str') && d.some(p => p.type === 'end'));
+  let streak = 0, maxStreak = 0; for(let k = 0; k < 14; k++){ streak = lv[k % 7] >= 2 ? streak + 1 : 0; maxStreak = Math.max(maxStreak, streak); }
+
+  if(week.some(d => d.length > 2)) warns.push(`Tus sesiones no caben bien en ${avail.length} días: hay días con 3 cosas. Quita alguna sesión o suma un día.`);
+  if(week.filter(d => !d.length).length < P.rest) warns.push('No queda hueco para todos los días de descanso total que pediste. Te recomendamos quitar alguna sesión.');
+  if(ends.length >= 2 && ends.filter(p => p.lvl === 2).length > ends.length / 2) warns.push('Casi todo tu cardio es duro. Prueba a pasar la mayoría a suave y dejar 1 sesión dura: suele funcionar mejor.');
+  if(maxStreak > 2) warns.push(`Hay ${Math.min(maxStreak, 7)} días duros seguidos. Si puedes, pasa una de esas sesiones a intensidad suave.`);
+
+  if(P.injury && P.injury !== 'none') out.push([`Tu zona con molestia (${HURT[P.injury].toLowerCase()}) no se carga dos días seguidos`, 'Le damos tiempo a recuperarse. Si duele al entrenar, para y consulta a un profesional.']);
+  out.push([`La sesión clave de ${esc(info(P.priority).name)} va el día que llegas más descansado`, 'La técnica se aprende mejor sin fatiga.']);
+  if(added) out.push([`Hemos añadido ${added} bloque${added > 1 ? 's' : ''} de fuerza específica`, 'Para llegar a 2 días de fuerza a la semana y proteger tus articulaciones en tus deportes.']);
+  if(pieces.filter(p => p.type === 'str').length >= 2) out.push(['La fuerza no carga la misma zona dos días seguidos', 'El músculo necesita unos dos días para recuperarse y adaptarse.']);
+  if(strGoal() && ends.length) out.push(['Fuerza y cardio, en días distintos siempre que se puede', 'Así el cardio no le roba ganancias a la fuerza.']);
+  if(mixDay) out.push(['Cuando coinciden el mismo día, primero la fuerza', 'Y si puedes, deja unas horas entre las dos.']);
+  if(ends.length) out.push(['La mayor parte de tu cardio, suave', 'Poco y bien elegido duro; el resto, a un ritmo en el que puedas hablar.']);
+  out.push([`${P.rest} día${P.rest > 1 ? 's' : ''} de descanso total y descanso activo en los huecos`, 'El cuerpo mejora mientras descansa, no mientras entrena.']);
+  return {out, warns};
+}
+
+/* =====================================================
+   C4. EL DIARIO: fechas, semáforo, registro y semana caótica.
+   Todo se guarda en el móvil (localStorage), igual que el perfil.
+   ===================================================== */
+const LOGKEY = 'hybro-week-log-v1';
+const emptyLog = () => ({checks:{}, sessions:{}, moves:{}, chaos:{}});
+let LOG = emptyLog();
+function loadLog(){ try{ const s = JSON.parse(localStorage.getItem(LOGKEY)); if(s && s.checks) return Object.assign(emptyLog(), s); }catch(e){} return emptyLog(); }
+function saveLog(){ try{ localStorage.setItem(LOGKEY, JSON.stringify(LOG)); }catch(e){} }
+
+// Fechas en hora local (nunca en UTC), en formato 2026-12-15
+const pad = n => String(n).padStart(2, '0');
+const ymd = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const dow = d => (d.getDay() + 6) % 7;                         // lunes = 0 ... domingo = 6
+const addDays = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
+const now = () => new Date();
+const weekStart = d => ymd(addDays(d, -dow(d)));
+const dateOf = (ws, i) => { const [y, m, dd] = ws.split('-').map(Number); return ymd(new Date(y, m - 1, dd + i)); };
+const round5 = n => Math.max(10, Math.round(n / 5) * 5);
+
+const COLORS = {
+  green:{name:'Verde', hex:'#34C759', msg:'Llegas bien. Haz lo previsto.'},
+  amber:{name:'Ámbar', hex:'#FFD60A', msg:'Llegas tocado. Haz la misma sesión en versión suave.'},
+  red:  {name:'Rojo',  hex:'#FF453A', msg:'Hoy, descanso activo. Tu cuerpo te pide parar.'},
+};
+const QUESTIONS = [
+  ['¿Cuánta energía tienes?',     'Ninguna', 'Mucha'],
+  ['¿Cómo has dormido?',          'Fatal', 'Genial'],
+  ['¿Cómo tienes las agujetas?',  'Muchas', 'Ninguna'],
+  ['¿Cuánto estrés tienes hoy?',  'Mucho', 'Nada'],
+  ['¿Cuántas ganas de entrenar?', 'Ninguna', 'Muchas'],
+];
+const RPE = ['', 'Muy fácil', 'Fácil', 'Cómodo', 'Moderado', 'Duro', 'Duro+', 'Muy duro', 'Muy duro+', 'Casi máximo', 'Máximo'];
+
+// La semana "de verdad": el plan (o la semana caótica) + las sesiones que el semáforo movió
+function weekFor(ws){
+  const base = LOG.chaos[ws] ? LOG.chaos[ws].week : plan.week;
+  const w = base.map(d => d.map(p => ({...p})));
+  (LOG.moves[ws] || []).forEach(m => {
+    const k = w[m.from].findIndex(p => p.name === m.name && !p.movedOut);
+    if(k < 0) return;
+    w[m.from][k].movedOut = true;
+    w[m.to].push({...w[m.from][k], movedOut:false, movedFrom:m.from});
+  });
+  return w;
+}
+const live = d => d.filter(p => !p.movedOut);
+
+// Semáforo: suma de las 4 respuestas (4 a 20) y comparación con tu media de 7 días
+// Pasamos la suma a "media por pregunta" (1 a 5) para comparar días con 4 o 5 preguntas
+const perItem = c => c.score / (c.q ? c.q.length : 4);
+function colorOf(score, sick, date){
+  const n = QUESTIONS.length, mean = score / n;
+  if(sick) return {color:'red', note:'Enfermo o con dolor raro: no entrenes y, si sigue, consulta a un profesional.'};
+  let color = score >= n * 3.75 ? 'green' : score >= n * 2.5 ? 'amber' : 'red', note = '';   // con 5 preguntas: verde ≥ 19, ámbar 13–18
+  const prev = Object.keys(LOG.checks).filter(d => d < date && !LOG.checks[d].sick).sort().slice(-7).map(d => perItem(LOG.checks[d]));
+  if(prev.length >= 7){
+    const avg = prev.reduce((a, b) => a + b, 0) / prev.length;
+    if(mean <= avg - 0.6 && color !== 'red'){ color = color === 'green' ? 'amber' : 'red'; note = `Estás ${Math.round((avg - mean) * n)} puntos por debajo de tu normal: bajamos un color.`; }
+  }
+  return {color, note};
+}
+
+// Con rojo, la sesión más importante de hoy se mueve al siguiente hueco libre de la semana
+function moveToday(){
+  const d = now(), ws = weekStart(d), t = dow(d), w = weekFor(ws);
+  const items = live(w[t]);
+  if(!items.length) return '';
+  const p = items.find(x => x.prio) || items[0];
+  const lv = w.map(x => dayLevel(live(x)));
+  const free = [];
+  for(let i = t + 1; i < 7; i++) if(!live(w[i]).length && P.days.includes(i) && !(lv[i - 1] >= 2 && i < 6 && lv[i + 1] >= 2)) free.push(i);
+  if(!free.length) return `No queda hueco esta semana para ${esc(p.name)}. No pasa nada: una sesión perdida no cambia nada.`;
+  (LOG.moves[ws] = LOG.moves[ws] || []).push({from:t, to:free[0], name:p.name});
+  saveLog();
+  return `Hemos movido ${esc(p.name)} al ${DAYS[free[0]].toLowerCase()}.`;
+}
+
+// Semana caótica: la versión mínima para no perder lo ganado
+function buildChaos(days){
+  const pieces = plan.pieces;
+  const prio = {...(pieces.find(p => p.prio) || pieces[0]), fixed:null};
+  const str = {...(pieces.find(p => p.type === 'str' && !p.prio) || {sport:'fe', name:'Fuerza específica', type:'str', zone:'full', lvl:1, min:30, added:true, sub:'cuerpo completo'}), fixed:null};
+  const third = {...(pieces.find(p => p.type === 'end' && !p.prio) || prio), lvl:0, fixed:null};
+  const pick = [prio, str, third].slice(0, Math.min(3, days.length));
+  const week = Array.from({length:7}, () => []);
+  const order = days.length >= 3 ? [days[0], days[days.length - 1], days[Math.floor(days.length / 2)]] : days;
+  pick.forEach((p, i) => week[order[i]].push(p));
+  if(days.length === 1 && prio.type !== 'str') week[days[0]].push({...str, min:15, sub:(str.sub || '') + ' · versión corta'});
+  return {week};
+}
+
+/* =====================================================
+   C5. LA APP: pestañas Hoy, Semana y Progreso
+   ===================================================== */
+let tab = 'hoy';
+// Horas de sueño: botones por tramos; guardamos el punto medio de cada tramo
+const SLEEP = [['-5 h', 4.5], ['5–6 h', 5.5], ['6–7 h', 6.5], ['7–8 h', 7.5], ['8+ h', 8.5]];
+const blank = () => ({q:QUESTIONS.map(() => 0), sick:null, hours:0});
+let draft = blank();      // respuestas del semáforo antes de guardarlas
+
+function openApp(t){
+  tab = t || tab;
+  document.querySelectorAll('#nav button').forEach(b => b.setAttribute('aria-current', b.dataset.t === tab ? 'page' : 'false'));
+  ({hoy:renderHoy, semana:renderWeek, progreso:renderProgress})[tab]();
+  show('app');
+}
+
+// Una sesión pintada (en Hoy y en Semana)
+function sessionHTML(p, opts={}){
+  const what = p.added ? 'Fuerza específica: ' + esc(p.sub) : p.type === 'skill' ? 'Técnica del deporte' : TYPES[p.type];
+  const notes = [what];
+  if(opts.key) notes.push('hazla descansado');
+  if(p.movedFrom !== undefined) notes.push('movida desde el ' + DAYS[p.movedFrom].toLowerCase());
+  if(opts.first) notes.push('primero esto');
+  let min = p.min, lvl = p.lvl;
+  if(opts.soft){ min = round5(p.min * 0.75); lvl = Math.max(0, p.lvl - 1); notes.push('versión suave'); }
+  return `<div class="block"><p class="kind"><span class="gold">${esc(p.name)}</span> <small>· ${min}' · ${LEVELS[lvl].toLowerCase()}</small>${opts.key ? '<span class="badge">Sesión clave</span>' : ''}</p>
+    <p class="detail">${notes.join(' · ')}</p></div>`;
+}
+
+const HEALTH = `<div class="health"><b>Aviso de salud.</b> Esta app ordena tu semana con valoraciones generales basadas en evidencia científica: no es un plan médico ni sustituye a un entrenador o profesional sanitario. El semáforo te ayuda a escucharte, no es una prueba médica. Si te encuentras enfermo, tienes dolor en el pecho, mareo o un dolor que no es cansancio normal, no entrenes y consulta a un profesional.</div>`;
+
+// ----- PESTAÑA HOY -----
+function renderHoy(msg=''){
+  const d = now(), date = ymd(d), ws = weekStart(d), t = dow(d), w = weekFor(ws);
+  const items = live(w[t]), check = LOG.checks[date];
+  let html = `<p class="tag">HYBRO WEEK · Hoy</p><h2>${DAYS[t]} <span class="gold">${d.getDate()}</span></h2>`;
+  if(LOG.chaos[ws]) html += `<div class="warn">Semana caótica activa: versión mínima.</div>`;
+
+  if(!check){
+    html += `<p class="hint">25 segundos para saber cómo llegas hoy. Hazlo al despertar, siempre a la misma hora: así los días se pueden comparar.</p>
+      <div class="sport"><p class="sport-name">¿Estás enfermo o tienes un dolor raro?</p><p class="detail" style="margin-bottom:8px">Agujetas no cuentan.</p><div class="chips c2" id="sick"></div></div>`;
+    QUESTIONS.forEach((q, i) => {
+      html += `<div class="sport"><p class="sport-name">${q[0]}</p><div class="chips c5" id="q${i}"></div><div class="scale"><span>${q[1]}</span><span>${q[2]}</span></div></div>`;
+      if(i === 1) html += `<div class="sport"><p class="sport-name">¿Cuántas horas has dormido?</p><div class="chips c5" id="hours"></div></div>`;
+    });
+    html += `<p class="err" id="herr" role="alert"></p><button class="main-btn" id="doCheck">Ver mi semáforo</button>`;
+  } else {
+    const c = COLORS[check.color];
+    html += `<div class="light"><span class="dot big" style="background:${c.hex}"></span><div><p class="kind">${c.name}</p><p class="detail">${c.msg}</p>${check.note ? `<p class="detail">${check.note}</p>` : ''}</div></div>`;
+    if(msg) html += `<div class="warn">${msg}</div>`;
+  }
+
+  // Lo que toca hoy
+  html += `<h3 style="margin-top:22px">Lo que toca hoy</h3>`;
+  if(check && check.color === 'red'){
+    // Rojo: hoy no se entrena. Lo que no se pudo mover se salta, sin culpa.
+    html += `<div class="day rest"><p class="kind">Descanso activo</p><p class="detail">Paseo o movilidad suave, 20–30 min. Nada más.</p>${items.length ? `<p class="detail">Hoy te saltas: ${items.map(p => esc(p.name)).join(', ')}.</p>` : ''}</div>`;
+  } else if(!items.length){
+    const moved = w[t].some(p => p.movedOut);
+    html += `<div class="day rest"><p class="kind">${moved ? 'Descanso activo' : plan.total.includes(t) && !LOG.chaos[ws] ? 'Descanso total' : 'Descanso activo'}</p><p class="detail">${moved ? 'Paseo o movilidad suave. La sesión ya está en otro día.' : 'Hoy no hay sesión. Paseo o movilidad si te apetece.'}</p></div>`;
+  } else {
+    const soft = check && check.color === 'amber';
+    items.forEach((p, k) => {
+      const logKey = Object.keys(LOG.sessions[date] || {}).find(x => LOG.sessions[date][x].name === p.name);
+      const log = logKey !== undefined ? LOG.sessions[date][logKey] : null;
+      html += `<div class="day">${sessionHTML(p, {soft, key: p.prio && t === plan.keyDay, first: items.length > 1 && k === 0 && p.type === 'str'})}`;
+      if(log) html += `<p class="done">${log.done === 'no' ? 'No hecha' : `Hecha · esfuerzo ${log.rpe} · ${log.min}' · carga <b>${log.load}</b>`} <button class="link" data-undo="${logKey}">Cambiar</button></p>`;
+      else if(check) html += `<button class="ghost small" data-log="${k}">Registrar al terminar</button><div id="logbox${k}"></div>`;
+      html += `</div>`;
+    });
+    if(!check) html += `<p class="hint">Haz el semáforo para ver si hoy toca versión normal o suave.</p>`;
+  }
+
+  // Si llevas varios rojos, sugerimos la semana caótica
+  const reds = [1, 2, 3].map(k => LOG.checks[ymd(addDays(d, -k + 1))]).filter(c => c && c.color === 'red').length;
+  if(reds >= 2 && !LOG.chaos[ws]) html += `<div class="warn">Llevas ${reds} rojos en 3 días. ¿Activar la <b>semana caótica</b>? Está en la pestaña Semana.</div>`;
+  html += HEALTH;
+  $('app').innerHTML = html;
+
+  if(!check){
+    const sick = $('sick');
+    [['No', false], ['Sí', true]].forEach(([l, v]) => sick.append(chip(l, draft.sick === v, () => { draft.sick = v; renderHoy(); })));
+    QUESTIONS.forEach((q, i) => { for(let n = 1; n <= 5; n++) $('q' + i).append(chip(String(n), draft.q[i] === n, () => { draft.q[i] = n; renderHoy(); })); });
+    SLEEP.forEach(([l, v]) => $('hours').append(chip(l, draft.hours === v, () => { draft.hours = v; renderHoy(); })));
+    $('doCheck').onclick = () => {
+      if(draft.sick === null || (!draft.sick && (draft.q.includes(0) || !draft.hours))){ $('herr').textContent = 'Responde todas las preguntas.'; return; }
+      const score = draft.q.reduce((a, b) => a + b, 0);
+      const r = colorOf(score, draft.sick, date);
+      // Menos de 6 horas: bajamos un color, aunque el resto salga bien [estimación]
+      if(!draft.sick && draft.hours < 6 && r.color !== 'red'){
+        r.color = r.color === 'green' ? 'amber' : 'red';
+        r.note = (r.note ? r.note + ' ' : '') + 'Has dormido menos de 6 horas: bajamos un color. Dormir poco frena la recuperación y sube el riesgo de lesión.';
+      }
+      LOG.checks[date] = {score, sick:draft.sick, q:[...draft.q], hours:draft.sick ? null : draft.hours, ...r};
+      saveLog(); draft = blank();
+      renderHoy(r.color === 'red' ? moveToday() : ''); window.scrollTo(0,0);
+    };
+  }
+  $('app').querySelectorAll('[data-log]').forEach(b => b.onclick = () => logForm(+b.dataset.log, items[+b.dataset.log], check));
+  $('app').querySelectorAll('[data-undo]').forEach(b => b.onclick = () => { delete LOG.sessions[date][b.dataset.undo]; saveLog(); renderHoy(); });
+}
+
+// Formulario de 10 segundos al terminar: ¿la hiciste?, esfuerzo 1-10 y minutos
+function logForm(k, p, check){
+  const box = $('logbox' + k), soft = check && check.color === 'amber';
+  const f = {done:'yes', rpe:0, min: soft ? round5(p.min * 0.75) : p.min};
+  const draw = () => {
+    box.innerHTML = `<p class="label">¿La hiciste?</p><div class="chips c3" id="ld"></div>
+      <div id="lrest"${f.done === 'no' ? ' class="hidden"' : ''}><p class="label">¿Cuánto te ha costado? Mejor unos 30 min después de acabar: recién terminado todo parece más duro. ${f.rpe ? `<b class="gold">${f.rpe} · ${RPE[f.rpe]}</b>` : ''}</p><div class="chips c5" id="lr"></div>
+      <p class="label">Minutos</p><input id="lm" type="number" inputmode="numeric" min="5" max="300" value="${f.min}"></div>
+      <p class="err" id="lerr"></p><button class="main-btn" id="lsave">Guardar</button>`;
+    [['Sí','yes'],['Cambiada','changed'],['No','no']].forEach(([l, v]) => $('ld').append(chip(l, f.done === v, () => { f.done = v; draw(); })));
+    for(let n = 1; n <= 10; n++) $('lr').append(chip(String(n), f.rpe === n, () => { f.rpe = n; f.min = +$('lm').value || f.min; draw(); }));
+    $('lsave').onclick = () => {
+      f.min = Math.round(+$('lm').value || 0);
+      if(f.done !== 'no' && (!f.rpe || f.min < 5)){ $('lerr').textContent = 'Elige el esfuerzo y los minutos.'; return; }
+      const date = ymd(now());
+      (LOG.sessions[date] = LOG.sessions[date] || {})[k] = f.done === 'no'
+        ? {done:'no', sport:p.sport, name:p.name, rpe:0, min:0, load:0}
+        : {done:f.done, sport:p.sport, name:p.name, rpe:f.rpe, min:f.min, load:f.rpe * f.min};   // carga = esfuerzo × minutos
+      saveLog(); renderHoy();
+    };
+  };
+  draw();
+}
+
+// ----- PESTAÑA SEMANA -----
+function renderWeek(){
+  const d = now(), ws = weekStart(d), t = dow(d), w = weekFor(ws), chaos = LOG.chaos[ws];
+  const lv = w.map(x => dayLevel(live(x)));
+  const mins = w.flat().filter(p => !p.movedOut).reduce((a, p) => a + p.min, 0) + (chaos ? 0 : plan.soft.length * 15);
+  const {out, warns} = advice();
+  const n = chosen().length;
+
+  let html = `<p class="tag">HYBRO WEEK · Semana</p>
+    <h2>Tu semana para <span class="gold">${esc(info(P.priority).name)}</span></h2>
+    <p class="summary">${GOALS[P.goal].name} · ${n} deporte${n > 1 ? 's' : ''} · unas <b class="gold">${Math.round(mins / 30) / 2} h</b></p>`;
+  if(chaos) html += `<div class="warn">Semana caótica: versión mínima para no perder lo ganado. <button class="link" id="unchaos">Volver al plan normal</button></div>`;
+  else{
+    warns.forEach(x => html += `<div class="warn">${x}</div>`);
+    html += `<button class="ghost small" id="chaosBtn" style="margin-bottom:12px">Semana caótica: tengo menos días</button><div id="chaosBox"></div>`;
+  }
+
+  w.forEach((day, i) => {
+    const items = live(day), c = LOG.checks[dateOf(ws, i)];
+    const dot = c ? `<span class="dot" style="background:${COLORS[c.color].hex}" title="${COLORS[c.color].name}"></span>` : '';
+    const todayCls = i === t ? ' today' : '';
+    if(!items.length){
+      const tot = !chaos && plan.total.includes(i);
+      html += `<div class="day rest${todayCls}"><div class="day-top"><span class="day-name">${DAYS[i]}${i === t ? ' · hoy' : ''} ${dot}</span></div>
+        <p class="kind" style="margin-top:4px">${tot ? 'Descanso total' : 'Descanso activo'}</p>
+        <p class="detail">${tot ? 'Hoy toca no entrenar.' : 'Paseo, bici suave o nado tranquilo, 20–40 min, sin cansarte.'}</p></div>`;
+      return;
+    }
+    const lvl = Math.min(lv[i], 2);
+    html += `<div class="day${todayCls}"><div class="day-top"><span class="day-name">${DAYS[i]}${i === t ? ' · hoy' : ''} ${dot}</span><span class="level${lvl >= 2 ? ' hard' : ''}">${LEVELS[lvl]}</span></div>`;
+    items.forEach((p, k) => html += sessionHTML(p, {key: !chaos && p.prio && i === plan.keyDay, first: items.length > 1 && k === 0 && p.type === 'str'}));
+    if(!chaos && plan.soft.includes(i)) html += `<div class="block"><p class="kind">Funcional <small>· 15'</small></p><p class="detail">Movilidad y estabilidad (cadera, tobillo, hombro).</p></div>`;
+    html += '</div>';
+  });
+
+  if(!chaos) html += `<section class="why"><h3>Por qué está <span class="gold">así</span></h3><ol>` + out.map(([a, b]) => `<li><b>${a}.</b> ${b}</li>`).join('') + `</ol></section>`;
+  html += `<div class="story"><h3>Tu semana para stories</h3><img id="card" alt="Tarjeta con tu semana"><p class="hint" id="savemsg"></p>
+      <div class="actions"><button class="main-btn hidden" id="save">Guardar imagen</button><button class="ghost hidden" id="share">Compartir</button></div></div>
+    <div class="actions"><button class="ghost" id="again">Otra versión del reparto</button><button class="ghost" id="edit">Editar mi perfil</button></div>` + HEALTH;
+
+  $('app').innerHTML = html;
+  $('again').onclick = () => { buildPlan(); delete LOG.moves[ws]; saveLog(); renderWeek(); window.scrollTo(0,0); };
+  $('edit').onclick = () => { step = 0; renderStep(); show('steps'); };
+  if($('unchaos')) $('unchaos').onclick = () => { delete LOG.chaos[ws]; delete LOG.moves[ws]; saveLog(); renderWeek(); };
+  if($('chaosBtn')) $('chaosBtn').onclick = () => chaosForm(ws, t);
+  makeCard(w);
+}
+
+function chaosForm(ws, t){
+  const sel = [];
+  const draw = () => {
+    $('chaosBox').innerHTML = `<div class="sport"><p class="sport-name">¿Qué días tienes de verdad?</p><p class="detail" style="margin-bottom:8px">Elige de 1 a 3. Te dejamos solo lo esencial: tu sesión clave y la fuerza.</p>
+      <div class="chips c7" id="cdays"></div><p class="err" id="cerr"></p><button class="main-btn" id="cgo">Montar versión mínima</button></div>`;
+    SHORT.forEach((s, i) => { const b = chip(s, sel.includes(i), () => { if(sel.includes(i)) sel.splice(sel.indexOf(i), 1); else sel.push(i); draw(); }); b.setAttribute('aria-label', DAYS[i]); b.disabled = i < t; $('cdays').append(b); });
+    $('cgo').onclick = () => {
+      if(!sel.length || sel.length > 3){ $('cerr').textContent = 'Elige de 1 a 3 días.'; return; }
+      LOG.chaos[ws] = buildChaos([...sel].sort()); delete LOG.moves[ws]; saveLog(); renderWeek(); window.scrollTo(0,0);
+    };
+  };
+  draw();
+}
+
+// ----- PESTAÑA PROGRESO -----
+function weekLoad(ws){ let s = 0; for(let i = 0; i < 7; i++) Object.values(LOG.sessions[dateOf(ws, i)] || {}).forEach(x => s += x.load); return s; }
+
+// Consejos que mejoran cuantos más días registras (máximo 3, del más importante al menos)
+function feedback(){
+  const d = now(), date = ymd(d), ws = weekStart(d), out = [];
+  const checks = Object.keys(LOG.checks).sort();
+  const wsList = [1, 2, 3, 4].map(k => weekStart(addDays(d, -7 * k)));          // las 4 semanas anteriores
+  const prevLoads = wsList.map(weekLoad).filter(x => x > 0);
+  const thisLoad = weekLoad(ws);
+  const weekChecks = [0,1,2,3,4,5,6].map(i => LOG.checks[dateOf(ws, i)]).filter(Boolean);
+  const reds = weekChecks.filter(c => c.color === 'red').length;
+
+  if(reds >= 2) out.push(['warn', `${reds} rojos esta semana. Tu semana quizá es demasiado: prueba a quitar una sesión o usa la semana caótica.`]);
+  if(prevLoads.length >= 2){
+    const avg = prevLoads.reduce((a, b) => a + b, 0) / prevLoads.length;
+    if(thisLoad > avg * 1.3) out.push(['warn', 'Has subido mucho de golpe respecto a tus últimas semanas. La que viene, mantén o baja un poco.']);
+  }
+  // 3 semanas seguidas subiendo: toca una más suave para asimilar
+  const l3 = [3, 2, 1].map(k => weekLoad(weekStart(addDays(d, -7 * k))));
+  if(l3.every(x => x > 0) && l3[0] < l3[1] && l3[1] < l3[2]) out.push(['warn', '3 semanas seguidas subiendo la carga. Esta semana, una versión más suave te ayudará a asimilar lo entrenado.']);
+
+  // Cansancio: tu media de la última semana frente a las 3 anteriores
+  const last7 = checks.filter(x => x > ymd(addDays(d, -7))).map(x => perItem(LOG.checks[x]));
+  const prev21 = checks.filter(x => x <= ymd(addDays(d, -7)) && x > ymd(addDays(d, -28))).map(x => perItem(LOG.checks[x]));
+  const avg = a => a.reduce((x, y) => x + y, 0) / a.length;
+  if(last7.length >= 3 && prev21.length >= 5 && avg(last7) <= avg(prev21) - 0.4) out.push(['warn', 'Llegas más cansado que hace unas semanas. Mira cómo duermes o baja una sesión.']);
+
+  // Qué deporte cumples y cuál se te cae (últimas 4 semanas)
+  const per = {};
+  [0, 1, 2, 3].forEach(k => {
+    const w0 = weekStart(addDays(d, -7 * k)), w = weekFor(w0);
+    for(let i = 0; i < 7; i++){
+      const dt = dateOf(w0, i); if(dt >= date) continue;
+      const logs = LOG.sessions[dt] || {};
+      live(w[i]).forEach(p => { const x = per[p.name] = per[p.name] || {plan:0, done:0}; x.plan++; if(Object.values(logs).some(l => l.name === p.name && l.done !== 'no')) x.done++; });
+    }
+  });
+  const rates = Object.entries(per).filter(([, x]) => x.plan >= 3).map(([n, x]) => [n, x.done / x.plan]).sort((a, b) => a[1] - b[1]);
+  if(rates.length && rates[0][1] < 0.6) out.push(['tip', `${esc(rates[0][0])} se te cae a menudo (${Math.round(rates[0][1] * 100)} %). Prueba a ponerla en un día más fijo o hazla más corta: mejor corta que ninguna.`]);
+  if(rates.length && rates[rates.length - 1][1] >= 0.9) out.push(['good', `${esc(rates[rates.length - 1][0])}: ${Math.round(rates[rates.length - 1][1] * 100)} % cumplido. Esa constancia es lo que más te hace mejorar.`]);
+
+  const total = Object.values(per).reduce((a, x) => ({plan:a.plan + x.plan, done:a.done + x.done}), {plan:0, done:0});
+  if(total.plan >= 12 && total.done / total.plan >= 0.8) out.push(['good', P.exp === 'new' ? 'Un mes cumpliendo más del 80 %. Llevas poco tiempo: mantén este plan otro mes antes de subir; la constancia ya te está haciendo mejorar.' : 'Un mes cumpliendo más del 80 %. Si te sientes bien, puedes subir un poco: una sesión más o algo más de intensidad.']);
+  if(weekChecks.length >= 4 && weekChecks.every(c => c.color === 'green')){
+    const r = Object.values(LOG.sessions).flatMap(Object.values).filter(x => x.rpe).slice(-5).map(x => x.rpe);
+    if(r.length >= 3 && avg(r) < 5) out.push(['good', P.exp === 'new' ? 'Todo en verde y te cuesta poco. Sube poco a poco: algo más de tiempo antes que más intensidad.' : 'Todo en verde y te cuesta poco: vas sobrado. Puedes subir una sesión o la intensidad.']);
+  }
+  // Racha de días seguidos haciendo el semáforo
+  let streak = 0; while(LOG.checks[ymd(addDays(d, -streak))]) streak++;
+  if(streak >= 5) out.push(['good', `${streak} días seguidos escuchándote con el semáforo. Así el plan se adapta a ti y no al revés.`]);
+  // Sueño: media de horas de la última semana (si hay al menos 3 mañanas con dato)
+  const hrs = checks.filter(x => x > ymd(addDays(d, -7))).map(x => LOG.checks[x].hours).filter(Boolean);
+  if(hrs.length >= 3){
+    const h = avg(hrs);
+    if(h < 7) out.splice(Math.min(out.length, 1), 0, ['warn', `Esta semana duermes de media ${h.toFixed(1).replace('.', ',')} h. Llegar a 7 o más es de lo que más ayuda a recuperar y rendir: muchas veces vale más que una sesión extra.`]);
+    else out.push(['good', `Duermes de media ${h.toFixed(1).replace('.', ',')} h. Bien: es la base de todo lo demás.`]);
+  }
+  if(checks.length < 7) out.push(['tip', `Llevas ${checks.length} de 7 mañanas. A partir de 7, el semáforo te compara contigo mismo y los consejos serán más tuyos.`]);
+  if(!out.length) out.push(['tip', 'Semana equilibrada. Sigue registrando: cuantos más días, mejores consejos.']);
+  return out.slice(0, 3);
+}
+
+function renderProgress(){
+  const d = now(), ws = weekStart(d), t = dow(d), w = weekFor(ws);
+  const weeks = [4, 3, 2, 1, 0].map(k => weekStart(addDays(d, -7 * k)));
+  const loads = weeks.map(weekLoad), max = Math.max(...loads, 1);
+  let planned = 0, done = 0;
+  for(let i = 0; i <= t; i++){ const logs = LOG.sessions[dateOf(ws, i)] || {}; live(w[i]).forEach(p => { planned++; if(Object.values(logs).some(l => l.name === p.name && l.done !== 'no')) done++; }); }
+  const cls = {warn:'warn', tip:'tipbox', good:'goodbox'};
+
+  let html = `<p class="tag">HYBRO WEEK · Progreso</p><h2>Tu <span class="gold">progreso</span></h2>
+    <h3 style="margin-top:14px">Lo que te dice tu historial</h3>` + feedback().map(([k, m]) => `<div class="${cls[k]}">${m}</div>`).join('') + `
+    <h3 style="margin-top:22px">Semáforos de esta semana</h3>
+    <div class="lights">${[0,1,2,3,4,5,6].map(i => { const c = LOG.checks[dateOf(ws, i)]; return `<div><span class="dot big" style="background:${c ? COLORS[c.color].hex : 'transparent'};${c ? '' : 'border:2px solid var(--line)'}"></span><small>${SHORT[i]}</small></div>`; }).join('')}</div>
+    <h3 style="margin-top:22px">Cumplimiento</h3>
+    <p class="big-num"><span class="gold">${done}</span> de ${planned} <small>sesiones hechas hasta hoy</small></p>
+    <h3 style="margin-top:22px">Carga semanal</h3><p class="detail" style="margin-bottom:10px">Esfuerzo × minutos de todo lo que registras.</p>
+    <div class="bars">${weeks.map((x, i) => `<div class="barrow"><small>${i === 4 ? 'Esta' : 'Hace ' + (4 - i)}</small><div class="track"><span style="width:${loads[i] / max * 100}%;${i === 4 ? 'background:var(--gold)' : ''}"></span></div><b>${loads[i]}</b></div>`).join('')}</div>
+    <div class="actions"><button class="ghost" id="wipe">Borrar mis datos</button></div><p class="hint" id="wipemsg"></p>` + HEALTH;
+  $('app').innerHTML = html;
+  let sure = false;
+  $('wipe').onclick = () => {
+    if(!sure){ sure = true; $('wipe').textContent = 'Pulsa otra vez para borrar todo'; return; }
+    LOG = emptyLog(); saveLog(); renderProgress(); $('wipemsg').textContent = 'Datos borrados.';
+  };
+}
+
+/* =====================================================
+   C6. LA TARJETA PARA STORIES (1080 x 1920 px), igual que en HYBRO QUIZ
+   ===================================================== */
+const W = 1080, H = 1920;
+let cardCanvas = null;
+
+function text(ctx, str, x, y, size, color, align='center', max=W-160){
+  ctx.font = `${size}px Anton, Impact, sans-serif`;
+  ctx.fillStyle = color; ctx.textAlign = align;
+  ctx.shadowColor = 'rgba(20,20,20,.5)'; ctx.shadowBlur = 8; ctx.shadowOffsetY = 4;
+  ctx.fillText(str.toUpperCase(), x, y, max);
+  ctx.shadowColor = 'transparent';
+}
+
+async function makeCard(week){
+  try{ await document.fonts.load('100px Anton'); }catch(e){}
+  const c = document.createElement('canvas'); c.width = W; c.height = H;
+  const ctx = c.getContext('2d'), GOLD = '#FFD60A', WHITE = '#FFFFFF', SOFT = '#8a8a8a';
+  ctx.fillStyle = '#141414'; ctx.fillRect(0, 0, W, H);
+  text(ctx, 'HYBRO WEEK', W/2, 250, 60, GOLD);
+  text(ctx, 'Mi semana híbrida', W/2, 350, 84, WHITE);
+  week.forEach((day, i) => {
+    const d = live(day), y = 560 + i * 165;
+    ctx.fillStyle = '#1f1f1f'; ctx.beginPath(); ctx.roundRect(100, y - 95, 880, 135, 22); ctx.fill();
+    text(ctx, DAYS[i].slice(0, 3), 140, y, 44, SOFT, 'left');
+    if(!d.length) text(ctx, plan.total.includes(i) ? 'Descanso' : 'Descanso activo', 300, y, 52, SOFT, 'left', 640);
+    else text(ctx, d.map(p => p.added ? 'Fuerza' : p.name).join(' + '), 300, y, 56, GOLD, 'left', 640);
+  });
+  text(ctx, '¿Y tú? Reparte tu semana', W/2, 1780, 60, WHITE);
+  cardCanvas = c;
+  $('card').src = c.toDataURL('image/png');
+  setupSave();
+}
+
+function cardFileName(){ return 'hybro-week.png'; }
+function setMsg(t){ if($('savemsg')) $('savemsg').textContent = t; }
+
+// Igual que en el quiz: dentro de Claude pedimos permiso de descarga; en una web normal, descarga clásica.
+async function setupSave(){
+  const save = $('save'), share = $('share');
+  if(!save) return;
+  if(window.claude && claude.use){
+    const downloads = await claude.use('downloads').catch(() => null);
+    if(!downloads){ setMsg('Mantén pulsada la imagen para guardarla.'); return; }
+    save.classList.remove('hidden');
+    save.onclick = () => cardCanvas.toBlob(async blob => {
+      try{ await downloads.save({filename: cardFileName(), data: blob}); setMsg('Imagen guardada.'); }
+      catch(e){ setMsg(e && e.code === 'declined' ? 'Descarga cancelada.' : 'No se pudo descargar. Mantén pulsada la imagen.'); }
+    }, 'image/png');
+    return;
+  }
+  save.classList.remove('hidden');
+  save.onclick = () => {
+    const a = document.createElement('a');
+    a.href = cardCanvas.toDataURL('image/png'); a.download = cardFileName();
+    document.body.appendChild(a); a.click(); a.remove();
+  };
+  cardCanvas.toBlob(blob => {
+    const file = new File([blob], cardFileName(), {type:'image/png'});
+    if(!(navigator.canShare && navigator.canShare({files:[file]}))) return;
+    share.classList.remove('hidden');
+    share.onclick = async () => { try{ await navigator.share({files:[file], title:'HYBRO WEEK', text:'Mi semana híbrida'}); }catch(e){} };
+  }, 'image/png');
+}
+
+/* =====================================================
+   D. ARRANQUE
+   ===================================================== */
+$('nav').querySelectorAll('button').forEach(b => b.onclick = () => { openApp(b.dataset.t); window.scrollTo(0,0); });
+LOG = loadLog();
+const saved = load();
+if(saved && saved.plan){ P = saved; plan = P.plan; openApp('hoy'); }   // si ya tienes perfil, entras directo a "Hoy"
+else renderIntro();
+}
+</script>
+</body>
+</html>
