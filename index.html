@@ -845,6 +845,8 @@ function chaosForm(ws, t){
 }
 
 // ----- PESTAÑA PROGRESO -----
+// Primer día que usaste la app: los días de antes no cuentan como "no hechos"
+function firstDay(){ return [...Object.keys(LOG.checks), ...Object.keys(LOG.sessions)].sort()[0] || null; }
 function weekLoad(ws){ let s = 0; for(let i = 0; i < 7; i++) Object.values(LOG.sessions[dateOf(ws, i)] || {}).forEach(x => s += x.load); return s; }
 
 // Consejos que mejoran cuantos más días registras (máximo 3, del más importante al menos)
@@ -873,11 +875,11 @@ function feedback(){
   if(last7.length >= 3 && prev21.length >= 5 && avg(last7) <= avg(prev21) - 0.4) out.push(['warn', 'Llegas más cansado que hace unas semanas. Mira cómo duermes o baja una sesión.']);
 
   // Qué deporte cumples y cuál se te cae (últimas 4 semanas)
-  const per = {};
+  const per = {}, start = firstDay();
   [0, 1, 2, 3].forEach(k => {
     const w0 = weekStart(addDays(d, -7 * k)), w = weekFor(w0);
     for(let i = 0; i < 7; i++){
-      const dt = dateOf(w0, i); if(dt >= date) continue;
+      const dt = dateOf(w0, i); if(dt >= date || !start || dt < start) continue;
       const logs = LOG.sessions[dt] || {};
       live(w[i]).forEach(p => { const x = per[p.name] = per[p.name] || {plan:0, done:0}; x.plan++; if(Object.values(logs).some(l => l.name === p.name && l.done !== 'no')) x.done++; });
     }
@@ -911,8 +913,8 @@ function renderProgress(){
   const d = now(), ws = weekStart(d), t = dow(d), w = weekFor(ws);
   const weeks = [4, 3, 2, 1, 0].map(k => weekStart(addDays(d, -7 * k)));
   const loads = weeks.map(weekLoad), max = Math.max(...loads, 1);
-  let planned = 0, done = 0;
-  for(let i = 0; i <= t; i++){ const logs = LOG.sessions[dateOf(ws, i)] || {}; live(w[i]).forEach(p => { planned++; if(Object.values(logs).some(l => l.name === p.name && l.done !== 'no')) done++; }); }
+  let planned = 0, done = 0; const start = firstDay();
+  for(let i = 0; i <= t; i++){ if(!start || dateOf(ws, i) < start) continue; const logs = LOG.sessions[dateOf(ws, i)] || {}; live(w[i]).forEach(p => { planned++; if(Object.values(logs).some(l => l.name === p.name && l.done !== 'no')) done++; }); }
   const cls = {warn:'warn', tip:'tipbox', good:'goodbox'};
 
   let html = `<p class="tag">HYBRO WEEK · Progreso</p><h2>Tu <span class="gold">progreso</span></h2>
