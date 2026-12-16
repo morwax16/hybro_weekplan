@@ -589,13 +589,16 @@ const COLORS = {
   amber:{name:'Ámbar', hex:'#FFD60A', msg:'Llegas tocado. Haz la misma sesión en versión suave.'},
   red:  {name:'Rojo',  hex:'#FF453A', msg:'Hoy, descanso activo. Tu cuerpo te pide parar.'},
 };
+// Pregunta, texto del 1, texto del 5 y si va "al revés" (en agujetas y estrés, 5 = peor).
+// Por dentro siempre guardamos 5 = mejor, así la suma del semáforo y tu historial no cambian.
 const QUESTIONS = [
-  ['¿Cuánta energía tienes?',     'Ninguna', 'Mucha'],
-  ['¿Cómo has dormido?',          'Fatal', 'Genial'],
-  ['¿Cómo tienes las agujetas?',  'Muchas', 'Ninguna'],
-  ['¿Cuánto estrés tienes hoy?',  'Mucho', 'Nada'],
-  ['¿Cuántas ganas de entrenar?', 'Ninguna', 'Muchas'],
+  ['¿Cuánta energía tienes?',     'Ninguna', 'Mucha',   false],
+  ['¿Cómo has dormido?',          'Fatal',   'Genial',  false],
+  ['¿Cómo tienes las agujetas?',  'Ningunas','Muchas',  true],
+  ['¿Cuánto estrés tienes hoy?',  'Nada',    'Mucho',   true],
+  ['¿Cuántas ganas de entrenar?', 'Ninguna', 'Muchas',  false],
 ];
+const SHOW = [1, 0, 2, 3, 4];   // orden en pantalla: cómo has dormido, energía, agujetas, estrés, ganas
 const RPE = ['', 'Muy fácil', 'Fácil', 'Cómodo', 'Moderado', 'Duro', 'Duro+', 'Muy duro', 'Muy duro+', 'Casi máximo', 'Máximo'];
 
 // La semana "de verdad": el plan (o la semana caótica) + las sesiones que el semáforo movió
@@ -661,7 +664,7 @@ function buildChaos(days){
    ===================================================== */
 let tab = 'hoy';
 // Horas de sueño: botones por tramos; guardamos el punto medio de cada tramo
-const SLEEP = [['-5 h', 4.5], ['5–6 h', 5.5], ['6–7 h', 6.5], ['7–8 h', 7.5], ['8+ h', 8.5]];
+const SLEEP = [['-5 h', 4.5], ['5–6 h', 5.5], ['6–7 h', 6.5], ['7–8 h', 7.5], ['+8 h', 8.5]];
 const blank = () => ({q:QUESTIONS.map(() => 0), sick:null, hours:0});
 let draft = blank();      // respuestas del semáforo antes de guardarlas
 
@@ -695,11 +698,11 @@ function renderHoy(msg=''){
   if(LOG.chaos[ws]) html += `<div class="warn">Semana caótica activa: versión mínima.</div>`;
 
   if(!check){
-    html += `<p class="hint">25 segundos para saber cómo llegas hoy. Hazlo al despertar, siempre a la misma hora: así los días se pueden comparar.</p>
+    html += `<p class="hint">30 segundos para saber cómo te sientes hoy. Hazlo al despertar, siempre a la misma hora: así los días se pueden comparar.</p>
       <div class="sport"><p class="sport-name">¿Estás enfermo o tienes un dolor raro?</p><p class="detail" style="margin-bottom:8px">Agujetas no cuentan.</p><div class="chips c2" id="sick"></div></div>`;
-    QUESTIONS.forEach((q, i) => {
+    html += `<div class="sport"><p class="sport-name">¿Cuántas horas has dormido?</p><div class="chips c5" id="hours"></div></div>`;
+    SHOW.forEach(i => { const q = QUESTIONS[i];
       html += `<div class="sport"><p class="sport-name">${q[0]}</p><div class="chips c5" id="q${i}"></div><div class="scale"><span>${q[1]}</span><span>${q[2]}</span></div></div>`;
-      if(i === 1) html += `<div class="sport"><p class="sport-name">¿Cuántas horas has dormido?</p><div class="chips c5" id="hours"></div></div>`;
     });
     html += `<p class="err" id="herr" role="alert"></p><button class="main-btn" id="doCheck">Ver mi semáforo</button>`;
   } else {
@@ -738,7 +741,7 @@ function renderHoy(msg=''){
   if(!check){
     const sick = $('sick');
     [['No', false], ['Sí', true]].forEach(([l, v]) => sick.append(chip(l, draft.sick === v, () => { draft.sick = v; renderHoy(); })));
-    QUESTIONS.forEach((q, i) => { for(let n = 1; n <= 5; n++) $('q' + i).append(chip(String(n), draft.q[i] === n, () => { draft.q[i] = n; renderHoy(); })); });
+    QUESTIONS.forEach((q, i) => { for(let n = 1; n <= 5; n++){ const v = q[3] ? 6 - n : n; $('q' + i).append(chip(String(n), draft.q[i] === v, () => { draft.q[i] = v; renderHoy(); })); } });
     SLEEP.forEach(([l, v]) => $('hours').append(chip(l, draft.hours === v, () => { draft.hours = v; renderHoy(); })));
     $('doCheck').onclick = () => {
       if(draft.sick === null || (!draft.sick && (draft.q.includes(0) || !draft.hours))){ $('herr').textContent = 'Responde todas las preguntas.'; return; }
