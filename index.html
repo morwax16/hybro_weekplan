@@ -981,7 +981,7 @@ async function makeCard(week){
   const ctx = c.getContext('2d'), GOLD = '#FFD60A', WHITE = '#FFFFFF', SOFT = '#8a8a8a';
   ctx.fillStyle = '#141414'; ctx.fillRect(0, 0, W, H);
   text(ctx, 'HYBRO WEEK', W/2, 250, 60, GOLD);
-  text(ctx, 'Mi semana híbrida', W/2, 350, 84, WHITE);
+  text(ctx, 'Mi semana', W/2, 350, 84, WHITE);
   week.forEach((day, i) => {
     const d = live(day), y = 560 + i * 165;
     ctx.fillStyle = '#1f1f1f'; ctx.beginPath(); ctx.roundRect(100, y - 95, 880, 135, 22); ctx.fill();
