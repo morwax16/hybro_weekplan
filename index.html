@@ -6,6 +6,15 @@
 <title>HYBRO WEEK</title>
 <meta name="claude:search" content="HYBRO WEEK es un coach de distribución para atletas híbridos. Indicas qué deportes practicas, cuántas sesiones haces de cada uno y en qué quieres mejorar, y te reparte la semana en técnica, fuerza específica, trabajo funcional, descanso activo y descanso total, explicando el porqué con evidencia. Fondo carbón, texto blanco en mayúsculas condensadas y acentos dorados, pensado para móvil. Parecido a un planificador semanal de entrenamiento.">
 <meta name="description" content="Dinos qué deportes haces y te decimos cómo repartirlos en la semana para mejorar más.">
+<!-- Vista previa al compartir el enlace (WhatsApp, Instagram, X...) -->
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://morwax16.github.io/hybro_weekplan/">
+<meta property="og:title" content="HYBRO WEEK · Reparte tu semana">
+<meta property="og:description" content="Dinos qué deportes haces y te decimos cómo repartirlos en la semana para mejorar más.">
+<meta property="og:image" content="https://morwax16.github.io/hybro_weekplan/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#141414">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
@@ -20,7 +29,7 @@
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
 main{max-width:520px;margin:0 auto;padding:24px 18px 48px;min-height:100svh;display:flex;flex-direction:column}
 h1,h2,h3,.tag,button,.day-name,.kind,.sport-name,#count{font-family:Anton,"Bebas Neue",Impact,sans-serif;font-weight:400;text-transform:uppercase;letter-spacing:.01em}
-h1,h2{line-height:1.05;margin:0;text-shadow:0 2px 6px rgba(20,20,20,.5)}
+h1,h2{line-height:1.15;margin:0;text-shadow:0 2px 6px rgba(20,20,20,.5)}
 h1{font-size:clamp(44px,12vw,60px);margin:6px 0 4px}
 h2{font-size:clamp(28px,8vw,38px);margin-bottom:8px}
 h3{font-size:20px;line-height:1.15;margin:0 0 10px}
@@ -136,6 +145,18 @@ main.has-nav{padding-bottom:96px}
 .barrow b{text-align:right;font-family:Anton,Impact,sans-serif;font-weight:400}
 .track{height:12px;background:var(--line);border-radius:9px;overflow:hidden}
 .track span{display:block;height:100%;background:var(--ink);border-radius:9px}
+/* ===== EFECTOS COMUNES: idénticos en HYBRO QUIZ, WEEK y SCORE (se unirán en una app) =====
+   Al pulsar cualquier botón se hunde un poco (97 %); el dorado brilla al pasar por encima;
+   al cambiar de pantalla, el título entra con un golpe como los rótulos (105 % → 100 %). */
+button{transition:transform .12s,filter .15s,border-color .15s,background .15s,color .15s}
+button:active{transform:scale(.97)}
+.main-btn:hover{filter:brightness(1.05)}
+.ghost:hover{border-color:var(--soft)}
+.back{display:inline-flex;align-items:center;gap:6px}
+.back span{font-family:Inter,system-ui,sans-serif;font-size:18px;line-height:1}
+.back:hover{color:var(--ink)}
+.pop{animation:pop .12s ease-out}
+@keyframes pop{from{transform:scale(1.05)}to{transform:scale(1)}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
@@ -153,7 +174,7 @@ main.has-nav{padding-bottom:96px}
 
   <!-- PANTALLA 2: perfil en 4 pasos (se pinta con JavaScript) -->
   <div id="steps" class="hidden">
-    <div class="qtop"><button class="back" id="back" aria-label="Paso anterior">← Atrás</button><p id="count"></p></div>
+    <div class="qtop"><button class="back" id="back" aria-label="Paso anterior"><span aria-hidden="true">←</span>Atrás</button><p id="count"></p></div>
     <div class="bar"><span id="progress"></span></div>
     <div id="stepBody"></div>
     <p class="err" id="err" role="alert"></p>
@@ -286,6 +307,7 @@ function renderIntro(){
 // --- C2. Los 4 pasos del perfil ---
 const STEPS = [stepSports, stepRoutine, stepGoal, stepWeek];
 
+let shownStep = -1;
 function renderStep(){
   $('count').textContent = `Paso ${step + 1} de ${STEPS.length}`;
   $('progress').style.width = (step / STEPS.length * 100) + '%';
@@ -293,6 +315,8 @@ function renderStep(){
   $('next').textContent = step === STEPS.length - 1 ? 'Repartir mi semana' : 'Siguiente';
   const body = $('stepBody'); body.innerHTML = '';
   STEPS[step](body);
+  // El golpe del título solo al cambiar de paso, no al tocar opciones
+  if(step !== shownStep){ body.querySelector('h2')?.classList.add('pop'); shownStep = step; }
 }
 
 function stepSports(body){
@@ -822,7 +846,7 @@ function renderWeek(){
 
   if(!chaos) html += `<section class="why"><h3>Por qué está <span class="gold">así</span></h3><ol>` + out.map(([a, b]) => `<li><b>${a}.</b> ${b}</li>`).join('') + `</ol></section>`;
   html += `<div class="story"><h3>Tu semana para stories</h3><img id="card" alt="Tarjeta con tu semana"><p class="hint" id="savemsg"></p>
-      <div class="actions"><button class="main-btn hidden" id="save">Guardar imagen</button><button class="ghost hidden" id="share">Compartir</button></div></div>
+      <div class="actions"><button class="main-btn" id="share">Compartir</button><button class="ghost hidden" id="save">Descargar mi resultado</button></div></div>
     <div class="actions"><button class="ghost" id="again">Otra versión del reparto</button><button class="ghost" id="edit">Editar mi perfil</button></div>` + HEALTH;
 
   $('app').innerHTML = html;
@@ -921,7 +945,7 @@ function renderProgress(){
   const cls = {warn:'warn', tip:'tipbox', good:'goodbox'};
 
   let html = `<p class="tag">HYBRO WEEK · Progreso</p><h2>Tu <span class="gold">progreso</span></h2>
-    <h3 style="margin-top:14px">Lo que te dice tu historial</h3>` + feedback().map(([k, m]) => `<div class="${cls[k]}">${m}</div>`).join('') + `
+    <h3 style="margin-top:24px">Lo que te dice tu historial</h3>` + feedback().map(([k, m]) => `<div class="${cls[k]}">${m}</div>`).join('') + `
     <h3 style="margin-top:22px">Semáforos de esta semana</h3>
     <div class="lights">${[0,1,2,3,4,5,6].map(i => { const c = LOG.checks[dateOf(ws, i)]; return `<div><span class="dot big" style="background:${c ? COLORS[c.color].hex : 'transparent'};${c ? '' : 'border:2px solid var(--line)'}"></span><small>${SHORT[i]}</small></div>`; }).join('')}</div>
     <h3 style="margin-top:22px">Cumplimiento</h3>
@@ -974,9 +998,28 @@ async function makeCard(week){
 function cardFileName(){ return 'hybro-week.png'; }
 function setMsg(t){ if($('savemsg')) $('savemsg').textContent = t; }
 
+const APP_URL = 'https://morwax16.github.io/hybro_weekplan/';
+
+// "Compartir", igual que en el quiz: abre el menú del propio móvil (WhatsApp, Instagram...)
+// con el ENLACE de la app. En un ordenador sin ese menú, copia el enlace.
+function setupShareLink(){
+  const share = $('share');
+  if(!share) return;
+  share.onclick = async () => {
+    if(navigator.share){
+      try{ await navigator.share({title:'HYBRO WEEK', text:'¿Cómo repartes tu semana de entreno? Pruébalo:', url: APP_URL}); }catch(e){}
+      return;
+    }
+    try{ await navigator.clipboard.writeText(APP_URL); share.textContent = 'Enlace copiado'; }
+    catch(e){ share.textContent = APP_URL.replace('https://', ''); }
+    setTimeout(() => share.textContent = 'Compartir', 2000);
+  };
+}
+
 // Igual que en el quiz: dentro de Claude pedimos permiso de descarga; en una web normal, descarga clásica.
 async function setupSave(){
-  const save = $('save'), share = $('share');
+  setupShareLink();
+  const save = $('save');
   if(!save) return;
   if(window.claude && claude.use){
     const downloads = await claude.use('downloads').catch(() => null);
@@ -994,12 +1037,6 @@ async function setupSave(){
     a.href = cardCanvas.toDataURL('image/png'); a.download = cardFileName();
     document.body.appendChild(a); a.click(); a.remove();
   };
-  cardCanvas.toBlob(blob => {
-    const file = new File([blob], cardFileName(), {type:'image/png'});
-    if(!(navigator.canShare && navigator.canShare({files:[file]}))) return;
-    share.classList.remove('hidden');
-    share.onclick = async () => { try{ await navigator.share({files:[file], title:'HYBRO WEEK', text:'Mi semana híbrida'}); }catch(e){} };
-  }, 'image/png');
 }
 
 /* =====================================================
